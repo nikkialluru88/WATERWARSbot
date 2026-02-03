@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Wars Bot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --water-blue: #0EA5E9;
+            --deep-blue: #0C4A6E;
+            --splash: #38BDF8;
+            --foam: #E0F2FE;
+            --dark: #0F172A;
+            --text: #1E293B;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, #0EA5E9 0%, #0C4A6E 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated water drops background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 60%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: white;
+            letter-spacing: 4px;
+            text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .header p {
+            color: var(--foam);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 30px;
+            background: linear-gradient(to bottom, #F8FAFC 0%, white 100%);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .bot-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--water-blue), var(--splash));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .message-content {
+            background: var(--foam);
+            padding: 16px 20px;
+            border-radius: 18px;
+            border-top-left-radius: 4px;
+            color: var(--text);
+            line-height: 1.6;
+            max-width: 85%;
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--water-blue), var(--deep-blue));
+            color: white;
+            border-top-left-radius: 18px;
+            border-top-right-radius: 4px;
+        }
+
+        .quick-questions {
+            padding: 20px 30px;
+            background: white;
+            border-top: 2px solid var(--foam);
+        }
+
+        .quick-questions h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--deep-blue);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .question-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            background: var(--foam);
+            border: 2px solid transparent;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--deep-blue);
+            font-weight: 500;
+        }
+
+        .chip:hover {
+            background: var(--splash);
+            border-color: var(--water-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+        }
+
+        .input-area {
+            padding: 20px 30px;
+            background: white;
+            display: flex;
+            gap: 12px;
+            border-top: 2px solid var(--foam);
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--foam);
+            border-radius: 24px;
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        #userInput:focus {
+            border-color: var(--water-blue);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+        }
+
+        #sendBtn {
+            background: linear-gradient(135deg, var(--water-blue), var(--deep-blue));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        #sendBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+        }
+
+        #sendBtn:active {
+            transform: translateY(0);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 0;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--water-blue);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(14, 165, 233, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--deep-blue);
+        }
+
+        /* Scrollbar styling */
+        .messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: var(--foam);
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: var(--water-blue);
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: var(--deep-blue);
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 3rem;
+            }
+
+            .messages {
+                height: 400px;
+                padding: 20px;
+            }
+
+            .message-content {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💦 WATER WARS</h1>
+            <p>Ask me anything about the rules!</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                <div class="message bot">
+                    <div class="bot-avatar">💧</div>
+                    <div class="message-content">
+                        Hey! I'm the Water Wars bot. Ask me anything about safe zones, floaties, rules, or whatever. I've got all the answers so you don't have to bug the gamemasters! 😎
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Type your question..." onkeypress="handleKeyPress(event)">
+                <button id="sendBtn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messagesContainer = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+
+        // Location database for smart lookups
+        const locationDatabase = {
+            // Gyms
+            'eos': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'eos fitness': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'la fitness': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'lifetime': { type: 'gym', safe: 'FULLY BANNED', parking: 'FULLY BANNED', special: true },
+            'lifetime fitness': { type: 'gym', safe: 'FULLY BANNED', parking: 'FULLY BANNED', special: true },
+            'planet fitness': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'tff': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'the fitness factory': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'gold\'s gym': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'golds gym': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'ymca': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'frisco ymca': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'little elm rec': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'fieldhouse': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'fieldhouse usa': { type: 'gym', safe: 'inside only', parking: 'not safe' },
+            'vista gym': { type: 'community gym', safe: 'inside only', parking: 'not safe' },
+            'lonestar ranch': { type: 'community gym', safe: 'inside only', parking: 'not safe' },
+            
+            // Schools
+            'reedy': { type: 'school', safe: 'yes', special: true },
+            'reedy high school': { type: 'school', safe: 'yes', special: true },
+            'cte': { type: 'school', safe: 'yes', special: true },
+            'cte center': { type: 'school', safe: 'yes', special: true },
+            'pearson': { type: 'school', safe: 'yes', special: true },
+            'pioneer': { type: 'school', safe: 'yes', special: true },
+            'collin': { type: 'college', safe: 'yes', special: true },
+            'collin college': { type: 'college', safe: 'yes', special: true },
+            'collin frisco': { type: 'college', safe: 'yes', special: true },
+            'unt frisco': { type: 'college', safe: 'yes', special: true },
+            'unt': { type: 'college', safe: 'yes (Frisco campus only)', special: true },
+            
+            // Restaurants/Work
+            'cane\'s': { type: 'workplace', safe: 'clocked in only' },
+            'canes': { type: 'workplace', safe: 'clocked in only' },
+            'raising cane\'s': { type: 'workplace', safe: 'clocked in only' },
+            'raising canes': { type: 'workplace', safe: 'clocked in only' },
+            'chick fil a': { type: 'workplace', safe: 'clocked in only' },
+            'chick-fil-a': { type: 'workplace', safe: 'clocked in only' },
+            'whataburger': { type: 'workplace', safe: 'clocked in only' },
+            'chipotle': { type: 'workplace', safe: 'clocked in only' },
+            'starbucks': { type: 'workplace', safe: 'clocked in only' },
+            'target': { type: 'workplace', safe: 'clocked in only' },
+            'walmart': { type: 'workplace', safe: 'clocked in only' },
+            'kroger': { type: 'workplace', safe: 'clocked in only' },
+            
+            // Religious
+            'church': { type: 'religious', safe: 'yes' },
+            'temple': { type: 'religious', safe: 'yes' },
+            'mosque': { type: 'religious', safe: 'yes' },
+            'synagogue': { type: 'religious', safe: 'yes' },
+            
+            // Medical
+            'hospital': { type: 'medical', safe: 'yes' },
+            'urgent care': { type: 'medical', safe: 'yes' },
+            'er': { type: 'medical', safe: 'yes' },
+            'emergency room': { type: 'medical', safe: 'yes' },
+            
+            // Other
+            'stonebriar': { type: 'mall', safe: 'private property', note: 'inside safe, parking lot not safe' },
+            'stonebriar mall': { type: 'mall', safe: 'private property', note: 'inside safe, parking lot not safe' },
+            'home': { type: 'residence', safe: 'private property (inside only)', note: 'front yard and open garage NOT safe' },
+            'house': { type: 'residence', safe: 'private property (inside only)', note: 'front yard and open garage NOT safe' }
+        };
+
+        function lookupLocation(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // Skip if asking about game mechanics (not locations)
+            if (lowerQuestion.includes('how do') || 
+                lowerQuestion.includes('what are') ||
+                lowerQuestion.includes('what is') ||
+                lowerQuestion.includes('explain')) {
+                return null;
+            }
+            
+            // Try to find location in database
+            for (const [location, info] of Object.entries(locationDatabase)) {
+                if (lowerQuestion.includes(location)) {
+                    return formatLocationResponse(location, info);
+                }
+            }
+            
+            // Check for generic types - but only if asking about safety
+            if (lowerQuestion.includes('gym') && 
+                !lowerQuestion.includes('lifetime') &&
+                (lowerQuestion.includes('safe') || lowerQuestion.includes('is'))) {
+                return `Most gyms are safe <span class="highlight">INSIDE ONLY</span>. Parking lots are NOT safe.
+
+⚠️ Exception: Lifetime Fitness is <span class="highlight">FULLY BANNED</span> (inside AND parking lot).`;
+            }
+            
+            if (lowerQuestion.includes('school') &&
+                (lowerQuestion.includes('safe') || lowerQuestion.includes('is'))) {
+                return `All FISD campuses are <span class="highlight">SAFE ZONES</span> (Reedy, CTE, buses, Pearson, Pioneer, etc.)
+
+Also safe: Collin Frisco & UNT Frisco campuses.`;
+            }
+            
+            if ((lowerQuestion.includes('my work') || lowerQuestion.includes('at work') || 
+                 lowerQuestion.includes('my job')) &&
+                (lowerQuestion.includes('safe') || lowerQuestion.includes('kill'))) {
+                return `Work is safe <span class="highlight">ONLY while clocked in</span>. Arriving/leaving = NOT safe. Can't kill while on the clock either.`;
+            }
+            
+            return null; // Will use default safe zone answer
+        }
+
+        function formatLocationResponse(location, info) {
+            let response = '';
+            
+            if (info.special && info.safe === 'FULLY BANNED') {
+                return `⚠️ <span class="highlight">Lifetime Fitness is FULLY BANNED</span> - both inside AND the parking lot. No exceptions.`;
+            }
+            
+            if (info.type === 'gym' || info.type === 'community gym') {
+                response = `${capitalize(location)} is a gym. <span class="highlight">Safe INSIDE ONLY</span>. The parking lot is NOT safe.`;
+            } else if (info.type === 'school' || info.type === 'college') {
+                response = `${capitalize(location)} is a <span class="highlight">SAFE ZONE</span>. All FISD campuses/events are safe.`;
+            } else if (info.type === 'workplace') {
+                response = `${capitalize(location)} is safe <span class="highlight">ONLY while you're clocked in</span>. Arriving/leaving = NOT safe.`;
+            } else if (info.type === 'religious') {
+                response = `${capitalize(location)} is a <span class="highlight">SAFE ZONE</span>. All religious locations are safe.`;
+            } else if (info.type === 'medical') {
+                response = `${capitalize(location)} is a <span class="highlight">SAFE ZONE</span>. All hospitals/urgent cares/ERs are safe.`;
+            } else if (info.type === 'residence') {
+                response = `Private property is safe, but <span class="highlight">front yards and open garages are NOT safe</span>.`;
+            } else if (info.safe === 'private property') {
+                response = `${capitalize(location)} - inside is safe (private property), but parking lots/outside areas are NOT safe unless it's actually private property.`;
+            }
+            
+            if (info.note) {
+                response += `\n\n${info.note}`;
+            }
+            
+            return response;
+        }
+
+        function capitalize(str) {
+            return str.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        // Knowledge base from rules
+        const rulesKnowledge = {
+            safeZones: {
+                keywords: ['safe zone', 'safe', 'where can i', 'can i get killed', 'protected'],
+                answer: `<span class="highlight">Safe zones:</span> All FISD campuses/events, Collin/UNT Frisco, churches, work (clocked in), private property, hospitals, inside gyms, cars with engine ON, active practices.
+
+<span class="highlight">NOT safe:</span> Front yards, open garages, gym parking lots, arriving/leaving work.
+
+⚠️ Lifetime Fitness = FULLY BANNED. Rule of thumb: could you have worn floaties? If yes, kill counts.`
+            },
+            
+            floaties: {
+                keywords: ['floatie', 'floaty', 'life jacket', 'wear', 'protection', 'protected'],
+                answer: `Wear floaties <span class="highlight">anywhere on your body</span> as long as they're <span class="highlight">fully visible</span>. Don't need to be inflated.
+
+<span class="highlight">Can't wear:</span> FISD campuses, if you're a bounty.
+<span class="highlight">Can't kill:</span> Someone wearing floaties.
+
+Life jackets = around both shoulders. If you could've worn one and didn't, kill counts!`
+            },
+
+            purge: {
+                keywords: ['purge', 'purge night', 'water balloon', 'snapmap', 'snap map'],
+                answer: `Random but announced <span class="highlight">12+ hours ahead</span>, usually Saturdays.
+
+During purge: Water balloons OK, <span class="highlight">Snapmaps MUST be ON</span>, safe zones cost $40.
+
+⚠️ No Snapmaps or not adding everyone = <span class="highlight">INSTANT DQ</span>`
+            },
+
+            buybacks: {
+                keywords: ['buy back', 'buyback', 'buy-back', 'revive', 'come back'],
+                answer: `2 buy-backs per team total. Must use <span class="highlight">within 24 hours</span> of kill. Only active when posted on IG.
+
+Cost: <span class="highlight">1st = $20</span>, <span class="highlight">2nd = $50 + 10 points</span>
+
+Can't buy back if DQ'd for dangerous stuff.`
+            },
+
+            bounties: {
+                keywords: ['bounty', 'bounties', 'vote'],
+                answer: `Vote for 5 bounties weekly via Google Form (starts week 2). Or pay <span class="highlight">$30</span> to place one yourself.
+
+Bounties: Must keep Snapmaps on, <span class="highlight">can't wear floaties</span>.
+
+<span class="highlight">3 points</span> for killing a bounty OR surviving the week as one.`
+            },
+
+            kills: {
+                keywords: ['kill', 'eliminate', 'video', 'proof', 'record'],
+                answer: `Video must show: Your face, target's face/voice, neither wearing floaties. Submit <span class="highlight">within 24 hours</span>.
+
+Use <span class="highlight">regular water guns ONLY</span>. No spray bottles, hoses, pressure washers, pellet/electric guns.
+
+Unclear/disputed = doesn't count. Dead players can't make kills.`
+            },
+
+            work: {
+                keywords: ['work', 'job', 'clocked in', 'clock in', 'shift'],
+                answer: `<span class="highlight">Clocked in = safe.</span> Breaks outside = safe. <span class="highlight">Arriving/leaving = NOT safe.</span>
+
+You can't kill anyone while you're on the clock either.`
+            },
+
+            cars: {
+                keywords: ['car', 'vehicle', 'driving', 'engine'],
+                answer: `<span class="highlight">Engine ON = safe.</span> Engine off = not safe (must show dashboard/lights off in video).
+
+No shooting while driving, at running cars, or using motorized vehicles over 15mph during gameplay.`
+            },
+
+            teams: {
+                keywords: ['team', 'team leader', 'how many players'],
+                answer: `5-7 players, all Reedy seniors. <span class="highlight">$15/player</span> (Venmo: @phealy24).
+
+Pick a team leader. If eliminated, pick a new one. Must eliminate 1+ player every other week. Last team standing wins entire pot.`
+            },
+
+            points: {
+                keywords: ['point', 'points', 'score'],
+                answer: `<span class="highlight">1 point</span> = regular kill | <span class="highlight">3 points</span> = bounty kill or surviving as bounty | <span class="highlight">8 points</span> = wipe entire team
+
+Spend points on: Water balloons (5pts), force Snapmaps (10pts), weapon suspension (25pts), skip kill quota (50pts).`
+            },
+
+            restrictions: {
+                keywords: ['not allowed', 'banned', 'disqualified', 'dq', 'rules'],
+                answer: `🚫 <span class="highlight">INSTANT DQ:</span> Any equipment on FISD campus, Snapmaps off during purge.
+
+🚫 <span class="highlight">Banned:</span> Crimes, harming others, pressure washers, pellet/electric guns, shooting while driving, blackmail.
+
+Play fair or you're out.`
+            },
+
+            dates: {
+                keywords: ['when', 'start', 'date', 'deadline', 'registration'],
+                answer: `Registration opened 1/20, closed 1/31. Game started 2/2. 
+
+Must end by May 16 (special event if not done). All payments final.`
+            }
+        };
+
+        function findAnswer(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // First, try location lookup for specific places
+            const locationAnswer = lookupLocation(question);
+            if (locationAnswer) {
+                return locationAnswer;
+            }
+            
+            // Check for specific exact matches first to avoid overlap
+            if (lowerQuestion.includes('buy') && (lowerQuestion.includes('back') || lowerQuestion.includes('revive'))) {
+                return rulesKnowledge.buybacks.answer;
+            }
+            
+            if (lowerQuestion.includes('bounty') || lowerQuestion.includes('bounties')) {
+                return rulesKnowledge.bounties.answer;
+            }
+            
+            if (lowerQuestion.includes('purge')) {
+                return rulesKnowledge.purge.answer;
+            }
+            
+            if ((lowerQuestion.includes('kill') && lowerQuestion.includes('video')) || 
+                lowerQuestion.includes('record') || 
+                (lowerQuestion.includes('proof') && lowerQuestion.includes('kill'))) {
+                return rulesKnowledge.kills.answer;
+            }
+            
+            if (lowerQuestion.includes('floatie') || lowerQuestion.includes('floaty') || 
+                (lowerQuestion.includes('life') && lowerQuestion.includes('jacket'))) {
+                return rulesKnowledge.floaties.answer;
+            }
+            
+            if ((lowerQuestion.includes('point') || lowerQuestion.includes('score')) && 
+                !lowerQuestion.includes('floatie')) {
+                return rulesKnowledge.points.answer;
+            }
+            
+            if (lowerQuestion.includes('team') && (lowerQuestion.includes('how many') || 
+                lowerQuestion.includes('leader') || lowerQuestion.includes('size'))) {
+                return rulesKnowledge.teams.answer;
+            }
+            
+            if ((lowerQuestion.includes('car') || lowerQuestion.includes('vehicle') || 
+                 lowerQuestion.includes('driving')) && !lowerQuestion.includes('safe zone')) {
+                return rulesKnowledge.cars.answer;
+            }
+            
+            if ((lowerQuestion.includes('work') || lowerQuestion.includes('job') || 
+                 lowerQuestion.includes('clock')) && !lowerQuestion.includes('safe zone')) {
+                return rulesKnowledge.work.answer;
+            }
+            
+            if (lowerQuestion.includes('banned') || lowerQuestion.includes('disqualif') || 
+                lowerQuestion.includes('not allowed') || lowerQuestion.includes('restriction')) {
+                return rulesKnowledge.restrictions.answer;
+            }
+            
+            if (lowerQuestion.includes('when') || lowerQuestion.includes('date') || 
+                lowerQuestion.includes('start') || lowerQuestion.includes('deadline')) {
+                return rulesKnowledge.dates.answer;
+            }
+            
+            // Safe zones as fallback for anything safety-related
+            if (lowerQuestion.includes('safe') || lowerQuestion.includes('protected') || 
+                lowerQuestion.includes('can i get killed')) {
+                return rulesKnowledge.safeZones.answer;
+            }
+
+            // Default response
+            return `Hmm, not sure about that one. Try:
+
+1. Check the full rules doc
+2. DM <span class="highlight">@reedywaterwars</span> on IG
+3. Ask more specifically (like "is EOS safe?" or "how do floaties work?")
+
+Try a quick question below! 💧`;
+        }
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            if (isUser) {
+                messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="bot-avatar">💧</div>
+                    <div class="message-content">${content}</div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator active';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="bot-avatar">💧</div>
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function sendMessage() {
+            const question = userInput.value.trim();
+            if (!question) return;
+
+            addMessage(question, true);
+            userInput.value = '';
+
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+                const answer = findAnswer(question);
+                addMessage(answer);
+            }, 800);
+        }
+
+        function askQuestion(question) {
+            userInput.value = question;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
